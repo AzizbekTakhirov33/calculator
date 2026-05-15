@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Калькулятор сравнения курсов</title>
+
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+
+    body{
+      font-family:Arial,sans-serif;
+      background:linear-gradient(135deg,#eef5ff,#f8fbff);
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+      padding:15px;
+      color:#0f172a;
+    }
+
+    .container{
+      width:100%;
+      max-width:620px;
+      background:white;
+      border-radius:28px;
+      padding:22px;
+      box-shadow:0 20px 45px rgba(0,0,0,.08);
+    }
+
+    h1{
+      text-align:center;
+      margin-bottom:24px;
+      color:#0f2f6e;
+      font-size:28px;
+      font-weight:900;
+    }
+
+    .field{margin-bottom:16px}
+
+    label{
+      display:block;
+      margin-bottom:8px;
+      font-size:16px;
+      font-weight:700;
+      color:#334155;
+    }
+
+    input{
+      width:100%;
+      height:56px;
+      border-radius:18px;
+      border:1px solid #dbe3ef;
+      padding:0 16px;
+      font-size:18px;
+      background:#fbfdff;
+      outline:none;
+    }
+
+    input:focus{
+      border-color:#2563eb;
+      box-shadow:0 0 0 4px rgba(37,99,235,.12);
+    }
+
+    .row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+    }
+
+    .calc-btn,.formula-btn{
+      width:100%;
+      height:58px;
+      border-radius:18px;
+      font-size:18px;
+      font-weight:800;
+      cursor:pointer;
+    }
+
+    .calc-btn{
+      border:none;
+      margin-top:10px;
+      color:white;
+      background:linear-gradient(135deg,#2563eb,#0284c7);
+      box-shadow:0 10px 25px rgba(37,99,235,.25);
+    }
+
+    .formula-btn{
+      border:2px solid #2563eb;
+      background:white;
+      color:#2563eb;
+      margin-top:10px;
+    }
+
+    .warning{
+      display:none;
+      margin-top:18px;
+      background:#fff7ed;
+      border:1px solid #fed7aa;
+      color:#c2410c;
+      padding:14px;
+      border-radius:16px;
+      font-weight:800;
+      line-height:1.5;
+    }
+
+    .results{
+      display:none;
+      margin-top:24px;
+    }
+
+    .result-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      gap:14px;
+    }
+
+    .result-card{
+      border-radius:22px;
+      padding:18px;
+      min-height:120px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:8px;
+    }
+
+    .result-card span{
+      font-size:15px;
+      font-weight:800;
+    }
+
+    .result-card b{
+      font-size:30px;
+      line-height:1;
+    }
+
+    .green{background:#ecfdf5;color:#047857}
+    .blue{background:#eff6ff;color:#1d4ed8}
+    .orange{background:#fff7ed;color:#ea580c}
+
+    .note{
+      text-align:center;
+      color:#64748b;
+      margin:18px 0;
+      font-size:14px;
+    }
+
+    .formula-section{
+      display:none;
+      margin-top:14px;
+      border-radius:24px;
+      background:white;
+      border:1px solid #e2e8f0;
+      padding:18px;
+      box-shadow:0 8px 20px rgba(0,0,0,.05);
+    }
+
+    .formula-title{
+      font-size:22px;
+      font-weight:900;
+      margin-bottom:16px;
+      color:#0f172a;
+    }
+
+    .formula-card{
+      position:relative;
+      border-radius:20px;
+      padding:18px 18px 18px 58px;
+      margin-bottom:14px;
+      line-height:1.8;
+      font-size:16px;
+    }
+
+    .formula-card strong{font-size:17px}
+    .final{font-size:22px;font-weight:900}
+
+    .num{
+      position:absolute;
+      left:16px;
+      top:18px;
+      width:30px;
+      height:30px;
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:white;
+      font-weight:900;
+      font-size:14px;
+    }
+
+    .green-bg{background:#16a34a}
+    .blue-bg{background:#2563eb}
+    .orange-bg{background:#f97316}
+
+    @media(max-width:600px){
+      h1{font-size:23px}
+      .container{padding:18px}
+      .row{grid-template-columns:1fr;gap:0}
+      .result-grid{grid-template-columns:1fr}
+      .result-card{min-height:95px}
+      .result-card b{font-size:28px}
+      .formula-card{font-size:15px}
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>Калькулятор сравнения курсов</h1>
+
+  <div class="field">
+    <label>Общая сумма</label>
+    <input id="amount" type="text" value="1.000.000">
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label>Rocket Курс</label>
+      <input id="rocketRate" type="text" value="12.000">
+    </div>
+
+    <div class="field">
+      <label>BB Курс</label>
+      <input id="bbRate" type="text" value="11.500">
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label>Процент Rocket</label>
+      <input id="rocketPercent" type="text" value="1.75">
+    </div>
+
+    <div class="field">
+      <label>Процент BB</label>
+      <input id="bbPercent" type="text" value="0">
+    </div>
+  </div>
+
+  <button class="calc-btn" onclick="calculate()">Посчитать</button>
+
+  <div class="warning" id="warning"></div>
+
+  <div class="results" id="results">
+
+    <div class="result-grid">
+      <div class="result-card green">
+        <span>Rocket результат</span>
+        <b id="rocketResult">0</b>
+      </div>
+
+      <div class="result-card blue">
+        <span>BB результат</span>
+        <b id="bbResult">0</b>
+      </div>
+
+      <div class="result-card orange">
+        <span>Разница</span>
+        <b id="difference">0</b>
+      </div>
+    </div>
+
+    <div class="note">
+      Сравнение идет между Rocket и BB курсом
+    </div>
+
+    <button class="formula-btn" onclick="toggleFormula()">
+      📋 <span id="formulaBtnText">Показать формулы расчета</span>
+    </button>
+
+    <div class="formula-section" id="formulaSection">
+      <div class="formula-title">Формулы расчета</div>
+
+      <div class="formula-card green" id="formulaRocket"></div>
+      <div class="formula-card blue" id="formulaBB"></div>
+      <div class="formula-card orange" id="formulaDifference"></div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+  let formulaVisible = false;
+
+  function parseMoney(value){
+    value = value.toString().trim().replace(/\s/g,'');
+
+    if(value.includes(",") && value.includes(".")){
+      value = value.replace(/\./g,'').replace(",",".");
+    } else if(value.includes(".")){
+      let parts = value.split(".");
+      if(parts[parts.length - 1].length === 3){
+        value = value.replace(/\./g,'');
+      }
+    } else if(value.includes(",")){
+      value = value.replace(",",".");
+    }
+
+    return Number(value);
+  }
+
+  function parsePercent(value){
+    return Number(value.toString().trim().replace(",","."));
+  }
+
+  function format(num){
+    return num.toLocaleString("ru-RU",{
+      minimumFractionDigits:3,
+      maximumFractionDigits:3
+    });
+  }
+
+  function calculate(){
+    const amount = parseMoney(document.getElementById("amount").value);
+    const rocketRate = parseMoney(document.getElementById("rocketRate").value);
+    const bbRate = parseMoney(document.getElementById("bbRate").value);
+
+    const rocketPercent = parsePercent(document.getElementById("rocketPercent").value);
+    const bbPercent = parsePercent(document.getElementById("bbPercent").value);
+
+    const warning = document.getElementById("warning");
+    const results = document.getElementById("results");
+
+    warning.style.display = "none";
+    warning.innerHTML = "";
+
+    if(!amount || !rocketRate || !bbRate || isNaN(rocketPercent) || isNaN(bbPercent)){
+      warning.style.display = "block";
+      warning.innerHTML = "⚠️ Заполните все поля правильно!";
+      results.style.display = "none";
+      return;
+    }
+
+    if(rocketRate <= bbRate){
+      warning.style.display = "block";
+      warning.innerHTML = "⚠️ Rocket Курс должен быть больше BB Курса! Возможно курсы перепутаны.";
+    }
+
+    const rocketPercentValue = rocketRate * rocketPercent / 100;
+    const rocketFinalRate = rocketRate - rocketPercentValue;
+    const rocketResult = amount / rocketFinalRate;
+
+    const bbPercentValue = bbRate * bbPercent / 100;
+    const bbFinalRate = bbRate - bbPercentValue;
+    const bbResult = amount / bbFinalRate;
+
+    const difference = bbResult - rocketResult;
+
+    document.getElementById("rocketResult").innerText = format(rocketResult);
+    document.getElementById("bbResult").innerText = format(bbResult);
+    document.getElementById("difference").innerText = format(difference);
+
+    document.getElementById("formulaRocket").innerHTML = `
+      <div class="num green-bg">1</div>
+      <strong>Rocket Курс:</strong><br>
+      ${format(rocketRate)} − ${rocketPercent}%<br>
+      = ${format(rocketRate)} − ${format(rocketPercentValue)}<br>
+      = ${format(rocketFinalRate)}<br><br>
+      ${format(amount)} ÷ ${format(rocketFinalRate)}<br>
+      <span class="final">= ${format(rocketResult)}</span>
+    `;
+
+    document.getElementById("formulaBB").innerHTML = `
+      <div class="num blue-bg">2</div>
+      <strong>BB Курс:</strong><br>
+      ${format(bbRate)} − ${bbPercent}%<br>
+      = ${format(bbRate)} − ${format(bbPercentValue)}<br>
+      = ${format(bbFinalRate)}<br><br>
+      ${format(amount)} ÷ ${format(bbFinalRate)}<br>
+      <span class="final">= ${format(bbResult)}</span>
+    `;
+
+    document.getElementById("formulaDifference").innerHTML = `
+      <div class="num orange-bg">3</div>
+      <strong>Разница:</strong><br>
+      ${format(bbResult)} − ${format(rocketResult)}<br>
+      <span class="final">= ${format(difference)}</span>
+    `;
+
+    results.style.display = "block";
+  }
+
+  function toggleFormula(){
+    const section = document.getElementById("formulaSection");
+    const btnText = document.getElementById("formulaBtnText");
+
+    formulaVisible = !formulaVisible;
+
+    if(formulaVisible){
+      section.style.display = "block";
+      btnText.innerText = "Скрыть формулы расчета";
+    } else {
+      section.style.display = "none";
+      btnText.innerText = "Показать формулы расчета";
+    }
+  }
+
+  calculate();
+</script>
+
+</body>
+</html>
